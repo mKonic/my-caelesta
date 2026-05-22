@@ -67,8 +67,15 @@ if not set -q _flag_skip_packages
         exit 1
     end
 
+    # Use startswith/endswith/contains instead of regex to dodge fish's
+    # single-quote backslash handling (which eats the \. escapes jq needs).
+    # Excluding "-debug-" filters out caelestia-shell-debug-*.pkg.tar.zst.
     set -l asset_urls (echo $release_json \
-        | jq -r '.assets[] | select(.name | test("caelestia-(cli|shell).*\\.pkg\\.tar\\.zst$")) | .browser_download_url')
+        | jq -r '.assets[]
+                  | select((.name | startswith("caelestia-cli-")) or (.name | startswith("caelestia-shell-")))
+                  | select(.name | endswith(".pkg.tar.zst"))
+                  | select(.name | contains("-debug-") | not)
+                  | .browser_download_url')
     if test (count $asset_urls) -lt 2
         set_color red
         echo ':: latest release does not contain both caelestia-cli and caelestia-shell .pkg.tar.zst'
@@ -86,6 +93,22 @@ if not set -q _flag_skip_packages
         curl -fLS --output-dir $tmpdir -O $url
         or exit 1
     end
+
+    set -l helper paru
+    set -q _flag_aur_helper && set helper $_flag_aur_helper
+
+    # The local .pkg.tar.zst files declare AUR dependencies. `pacman -U` (and
+    # `paru -U`, which just wraps it) can't satisfy AUR deps — only `paru -S`
+    # / `yay -S` does AUR resolution. So:
+    #   1) Pull AUR deps via the helper's -S (this builds them if needed).
+    #   2) Then install our local pkgs via pacman -U with no further resolution
+    #      needed.
+    # --sudoflags=-A makes the helper's internal sudo use SUDO_ASKPASS (GUI)
+    # instead of failing with "a terminal is required" in this non-tty context.
+    echo ':: installing AUR dependencies of caelestia-cli + caelestia-shell'
+    $helper --sudoflags=-A -S --needed --noconfirm \
+        python-materialyoucolor app2unit libcava ttf-rubik-vf
+    or exit 1
 
     echo ':: installing packages'
     sudo -A pacman -U --needed --noconfirm $tmpdir/*.pkg.tar.zst

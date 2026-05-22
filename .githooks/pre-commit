@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Refuse the commit if VERSION and cli/pyproject.toml disagree. CI runs the
+# same check (see .github/workflows/build.yml), but local feedback is faster.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+
+set -e
+
+repo=$(git rev-parse --show-toplevel)
+want=$(< "$repo/VERSION")
+got=$(awk -F'"' '/^version = / { print $2; exit }' "$repo/cli/pyproject.toml")
+
+if [[ "$want" != "$got" ]]; then
+    echo "pre-commit: VERSION=$want but cli/pyproject.toml=$got — bump both together." >&2
+    echo "            (./scripts/release.fish does this in lockstep.)" >&2
+    exit 1
+fi

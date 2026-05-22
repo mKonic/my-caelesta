@@ -127,7 +127,7 @@ if ! pacman -Q $aur_helper &> /dev/null
     log "$aur_helper not installed. Installing..."
 
     # Install
-    sudo pacman -S --needed git base-devel $noconfirm
+    sudo -A pacman -S --needed git base-devel $noconfirm
     cd /tmp
     git clone https://aur.archlinux.org/$aur_helper.git
     cd $aur_helper
@@ -151,9 +151,9 @@ cd $install_dir || exit 1
 log 'Installing metapackage...'
 
 if test $aur_helper = yay
-    $aur_helper -Bi . $noconfirm
+    $aur_helper --sudoflags=-A -Bi . $noconfirm
 else
-    $aur_helper -Ui $noconfirm
+    $aur_helper --sudoflags=-A -Ui $noconfirm
 end
 fish -c 'rm -f caelestia-meta-*.pkg.tar.zst' 2> /dev/null
 
@@ -217,7 +217,7 @@ end
 log 'Installing spotify (spicetify)...'
 
 set -l has_spicetify (pacman -Q spicetify-cli 2> /dev/null)
-$aur_helper -S --needed spotify spicetify-cli spicetify-marketplace-bin $noconfirm
+$aur_helper --sudoflags=-A -S --needed spotify spicetify-cli spicetify-marketplace-bin $noconfirm
 
 # Set permissions and init if new install
 if test -z "$has_spicetify"
@@ -238,7 +238,7 @@ end
 
 # Visual Studio Code (proprietary build) + caelestia-vscode-integration extension
 log 'Installing visual-studio-code-bin...'
-$aur_helper -S --needed visual-studio-code-bin $noconfirm
+$aur_helper --sudoflags=-A -S --needed visual-studio-code-bin $noconfirm
 
 set -l vscode_folder $config/Code/User
 if confirm-overwrite $vscode_folder/settings.json && confirm-overwrite $vscode_folder/keybindings.json && confirm-overwrite $config/code-flags.conf
@@ -254,18 +254,18 @@ end
 
 # Discord (OpenAsar + Equicord)
 log 'Installing discord...'
-$aur_helper -S --needed discord equicord-installer-bin $noconfirm
+$aur_helper --sudoflags=-A -S --needed discord equicord-installer-bin $noconfirm
 sudo Equilotl -install -location /opt/discord
 sudo Equilotl -install-openasar -location /opt/discord
 $aur_helper -Rns equicord-installer-bin $noconfirm
 
 # Obsidian (official extra repo, not AUR)
 log 'Installing obsidian...'
-sudo pacman -S --needed obsidian $noconfirm
+sudo -A pacman -S --needed obsidian $noconfirm
 
 # Cursor (AUR)
 log 'Installing cursor-bin...'
-$aur_helper -S --needed cursor-bin $noconfirm
+$aur_helper --sudoflags=-A -S --needed cursor-bin $noconfirm
 
 # Generate scheme stuff if needed
 if ! test -f $state/caelestia/scheme.json

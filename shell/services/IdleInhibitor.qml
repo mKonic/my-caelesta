@@ -18,7 +18,9 @@ Singleton {
     PersistentProperties {
         id: props
 
-        property bool enabled
+        // Default ON ("stay awake" by user request). Persisted state overrides
+        // this on subsequent loads — toggling it off via the UI will stick.
+        property bool enabled: true
         property date enabledSince
 
         reloadableId: "idleInhibitor"

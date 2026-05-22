@@ -21,6 +21,9 @@ local floatClasses = {
     "imv",
     "system-config-printer",
     "org\\.quickshell",
+    -- Android Studio AVD emulator (xwayland: class is "Emulator" usually,
+    -- sometimes "qemu-system-x86_64" for headless AVD launches).
+    "^([Ee]mulator|qemu-system-.*)$",
 }
 for _, cls in ipairs(floatClasses) do
     hl.window_rule({ match = { class = cls }, float = true })
@@ -90,6 +93,14 @@ hl.window_rule({ match = { class = gameClass }, idle_inhibit  = "always" })
 -- Minecraft launcher consoles
 hl.window_rule({ match = { class = "com-atlauncher-App",  title = "ATLauncher Console"   }, float = true })
 hl.window_rule({ match = { class = "PandoraLauncher",     title = "Minecraft Game Output" }, float = true })
+
+-- Bitwarden extension popout windows in Chrome → float.
+-- Two flavors: the "Pop Out" button opens a real google-chrome window with
+-- "Bitwarden" in the title; the standalone extension surface uses Chrome's
+-- PWA-style class `chrome-<extension_id>-Default` (Bitwarden's id is
+-- nngceckbapebfimnlniiiahkandclblb).
+hl.window_rule({ match = { class = "google-chrome", title = ".*Bitwarden.*" }, float = true })
+hl.window_rule({ match = { class = "^chrome-nngceckbapebfimnlniiiahkandclblb-Default$" }, float = true })
 
 -- Autodesk Fusion 360
 hl.window_rule({ match = { class = "fusion360\\.exe", title = "Fusion360|(Marking Menu)" }, no_blur = true })
