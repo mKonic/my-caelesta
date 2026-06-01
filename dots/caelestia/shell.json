@@ -11,28 +11,49 @@
         },
         "clock": {
             "background": true,
-            "showDate": true
+            "showDate": true,
+            "showIcon": true
         },
         "excludedScreens": [
         ],
+        "persistent": true,
+        "popouts": {
+            "activeWindow": false,
+            "statusIcons": true,
+            "tray": true
+        },
         "scrollActions": {
             "brightness": false
         },
         "status": {
+            "showAudio": true,
             "showBattery": false,
             "showBluetooth": true,
+            "showKbLayout": false,
+            "showLockStatus": true,
             "showNetwork": false,
             "showWifi": false
         },
         "tray": {
             "background": true,
             "compact": false,
-            "recolour": false
+            "recolour": true
+        },
+        "workspaces": {
+            "occupiedBg": false,
+            "perMonitorWorkspaces": true,
+            "shown": 5
         }
     },
     "dashboard": {
         "performance": {
             "showBattery": false
+        }
+    },
+    "general": {
+        "idle": {
+            "timeouts": [
+            ]
         }
     },
     "notifs": {
