@@ -4,6 +4,10 @@
 pkgname='caelestia-shell'
 pkgver=$(< "$(dirname "${BASH_SOURCE[0]}")/../VERSION")
 pkgrel=1
+# See cli/PKGBUILD for the rationale. Here the stake is the C++ QML plugins in
+# /usr/lib/qt6/qml/Caelestia/*: our shell/ QML is written against this plugin
+# API, and upstream's 2.x modules would fail to load under it.
+epoch=1
 pkgdesc='Caelestia desktop shell (my-caelestia fork)'
 arch=('x86_64')
 url='https://github.com/mKonic/my-caelestia'

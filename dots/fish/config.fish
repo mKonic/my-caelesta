@@ -44,3 +44,11 @@ if status is-interactive
     source ~/.config/caelestia/user-config.fish 2> /dev/null
 end
 export PATH="$HOME/.local/bin:$PATH"
+
+# Added by LM Studio CLI (lms)
+set -gx PATH $PATH /home/mkonic/.lmstudio/bin
+# End of LM Studio CLI section
+
+
+# opencode
+fish_add_path /home/mkonic/.opencode/bin

@@ -4,6 +4,13 @@
 pkgname='caelestia-cli'
 pkgver=$(< "$(dirname "${BASH_SOURCE[0]}")/../VERSION")
 pkgrel=1
+# Our fork numbers itself independently (0.1.x) and is *behind* the upstream AUR
+# package (1.1.1+), so pacman would see a perpetual "upgrade" and clobber our
+# patches -- notably the Hyprland Lua dispatcher translator in utils/hypr.py,
+# without which every dispatch is a no-op on Hyprland 0.55+.
+# Epoch outranks pkgver in pacman's version comparison, so 1:0.1.0 beats any
+# non-epoch upstream release forever. Only bump this if upstream ever adds one.
+epoch=1
 pkgdesc='Caelestia dotfiles CLI (my-caelestia fork)'
 arch=('any')
 url='https://github.com/mKonic/my-caelestia'

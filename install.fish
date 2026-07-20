@@ -7,11 +7,13 @@
 #   └── install.fish (this script)
 #
 # What this does:
-#   1. Downloads caelestia-cli and caelestia-shell .pkg.tar.zst files from the
+#   1. Adds caelestia-cli + caelestia-shell to IgnorePkg in /etc/pacman.conf so
+#      a stray `yay -Syu` can't replace our forked packages with the AUR ones.
+#   2. Downloads caelestia-cli and caelestia-shell .pkg.tar.zst files from the
 #      latest GitHub release and installs them via pacman.
-#   2. Runs ./dots/install.fish (which installs hyprland + all configs + every app:
+#   3. Runs ./dots/install.fish (which installs hyprland + all configs + every app:
 #      spotify, discord, vscode-bin, obsidian, cursor-bin).
-#   3. Points ~/.config/quickshell/caelestia at ./shell so Quickshell loads our
+#   4. Points ~/.config/quickshell/caelestia at ./shell so Quickshell loads our
 #      QML overlay on top of the installed C++ plugin.
 
 argparse -n 'install.fish' -X 0 \
@@ -19,17 +21,20 @@ argparse -n 'install.fish' -X 0 \
     'noconfirm' \
     'aur-helper=!contains -- "$_flag_value" yay paru' \
     'skip-packages' \
+    'skip-pacman-ignore' \
     'skip-shell-symlink' \
     -- $argv
 or exit
 
 if set -q _flag_h
-    echo 'usage: ./install.fish [-h] [--noconfirm] [--aur-helper=yay|paru] [--skip-packages] [--skip-shell-symlink]'
+    echo 'usage: ./install.fish [-h] [--noconfirm] [--aur-helper=yay|paru] [--skip-packages]'
+    echo '                      [--skip-pacman-ignore] [--skip-shell-symlink]'
     echo
     echo '  -h, --help               show this help message and exit'
     echo '  --noconfirm              do not confirm package installation'
     echo '  --aur-helper=[yay|paru]  the AUR helper to use (default: paru)'
     echo '  --skip-packages          skip downloading caelestia-cli/shell from the latest GitHub release'
+    echo '  --skip-pacman-ignore     skip adding our packages to IgnorePkg in /etc/pacman.conf'
     echo '  --skip-shell-symlink     skip pointing ~/.config/quickshell/caelestia at ./shell'
     exit
 end
@@ -42,7 +47,86 @@ set_color magenta
 echo ':: my-caelestia mega-installer'
 set_color normal
 
-# ─── 1. Install caelestia-cli and caelestia-shell from the latest GitHub release
+# ─── 1. Pin our forked packages against AUR upgrades ──────────────────────────
+# Our caelestia-cli / caelestia-shell are built from THIS repo and versioned off
+# ./VERSION, which sits *below* the AUR's plain version numbers -- so `yay -Syu`
+# sees a perpetual "upgrade" and would overwrite our patches (the Hyprland Lua
+# dispatcher translator in cli/, and the C++ QML plugins our shell/ QML is
+# written against). The PKGBUILDs carry epoch=1, which already outranks any
+# non-epoch upstream release; IgnorePkg is a second, visible guard.
+#
+# This does NOT block our own `pacman -U` below -- per pacman.conf(5), IgnorePkg
+# only suppresses upgrades during a --sysupgrade.
+if not set -q _flag_skip_pacman_ignore
+    set -l conf /etc/pacman.conf
+    set -l ours caelestia-cli caelestia-shell
+
+    set -l lines (cat $conf)
+    set -l idx 0
+
+    for i in (seq (count $lines))
+        if string match -qr '^\s*IgnorePkg\s*=' -- $lines[$i]
+            set idx $i
+            break
+        end
+    end
+
+    set -l missing
+    if test $idx -gt 0
+        # Existing active IgnorePkg line -- merge, don't stomp.
+        set -l current (string split -n ' ' -- (string replace -r '^\s*IgnorePkg\s*=\s*' '' -- $lines[$idx]))
+        for p in $ours
+            contains -- $p $current
+            or set -a missing $p
+        end
+        test (count $missing) -gt 0
+        and set lines[$idx] "IgnorePkg   = $current $missing"
+    else
+        # No active line (the stock file ships it commented out) -- add one
+        # directly under the [options] header.
+        set missing $ours
+        for i in (seq (count $lines))
+            if string match -qr '^\s*\[options\]\s*$' -- $lines[$i]
+                set idx $i
+                break
+            end
+        end
+
+        if test $idx -eq 0
+            set_color yellow
+            echo ":: no [options] section in $conf -- skipping IgnorePkg setup"
+            echo "   (add manually:  IgnorePkg = $ours)"
+            set_color normal
+        else
+            set lines $lines[1..$idx] "IgnorePkg   = $ours" $lines[(math $idx + 1)..-1]
+        end
+    end
+
+    # idx is still 0 only if we bailed above (already warned).
+    if test $idx -eq 0
+        set missing
+    else if test (count $missing) -eq 0
+        echo ":: $conf already ignores $ours"
+    end
+
+    if test (count $missing) -gt 0
+        echo ":: adding $missing to IgnorePkg in $conf"
+        set -l tmp (mktemp)
+        printf '%s\n' $lines > $tmp
+        sudo -A cp -a $conf $conf.my-caelestia.bak
+        and sudo -A install -m644 -o root -g root $tmp $conf
+        or begin
+            set_color red
+            echo ":: failed to update $conf"
+            set_color normal
+            rm -f $tmp
+            exit 1
+        end
+        rm -f $tmp
+    end
+end
+
+# ─── 2. Install caelestia-cli and caelestia-shell from the latest GitHub release
 if not set -q _flag_skip_packages
     set -l repo 'mKonic/my-caelestia'
     set -l api "https://api.github.com/repos/$repo/releases/latest"
@@ -117,7 +201,7 @@ if not set -q _flag_skip_packages
     rm -rf $tmpdir
 end
 
-# ─── 2. Run the dots installer ────────────────────────────────────────────────
+# ─── 3. Run the dots installer ────────────────────────────────────────────────
 set -l fwd
 set -q _flag_noconfirm && set -a fwd --noconfirm
 set -q _flag_aur_helper && set -a fwd --aur-helper=$_flag_aur_helper
@@ -125,7 +209,7 @@ set -q _flag_aur_helper && set -a fwd --aur-helper=$_flag_aur_helper
 ./dots/install.fish $fwd
 or exit 1
 
-# ─── 3. Point Quickshell at our shell/ fork ───────────────────────────────────
+# ─── 4. Point Quickshell at our shell/ fork ───────────────────────────────────
 if not set -q _flag_skip_shell_symlink
     echo ":: linking $config/quickshell/caelestia -> ./shell"
     mkdir -p $config/quickshell
