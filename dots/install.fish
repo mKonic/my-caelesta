@@ -207,6 +207,12 @@ if confirm-overwrite $config/uwsm
     ln -s (realpath uwsm) $config/uwsm
 end
 
+# environment.d (systemd --user + D-Bus activation env; see hypr/custom/env.lua)
+if confirm-overwrite $config/environment.d
+    log 'Installing environment.d config...'
+    ln -s (realpath environment.d) $config/environment.d
+end
+
 # Btop
 if confirm-overwrite $config/btop
     log 'Installing btop config...'

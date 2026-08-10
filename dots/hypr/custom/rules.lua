@@ -18,3 +18,38 @@ hl.window_rule({ match = { class = "^CurseForge$" }, workspace = "3" })
 -- "Minecraft* <version>" (e.g. "Minecraft* 26.1.2"), so anchor the start only.
 hl.window_rule({ match = { class = "^Minecraft" }, workspace  = "4" })
 hl.window_rule({ match = { class = "^Minecraft" }, fullscreen = true })
+
+-- VisualCpp dev app (~/dev/cpp/visualcpp): GLFW/XWayland window. The app-shell
+-- names its window after the app, so GLFW sets WM_CLASS to "VisualCpp". Left to
+-- tile it opens shrunk in its column; route it to ws 4 fullscreen for a clean,
+-- full-monitor view (same treatment as the tOS VM and Minecraft above).
+hl.window_rule({ match = { class = "^VisualCpp$" }, workspace  = "4" })
+hl.window_rule({ match = { class = "^VisualCpp$" }, fullscreen = true })
+
+-- Ladle game engine (~/dev/cpp/ladle): GLFW/XWayland window with a fixed WM_CLASS
+-- "Ladle" (set via GLFW_X11_CLASS_NAME). Route it to ws 4 fullscreen for a clean,
+-- full-monitor view. **silent** so it spawns in the background without stealing focus
+-- (non-disruptive while sharing the machine), and **renderunfocused** so it keeps
+-- drawing while hidden -> winshot (~/dev/c/winshot) can capture a live frame off-screen.
+-- Pairs with misc:render_unfocused_fps in custom/general.lua.
+hl.window_rule({ match = { class = "^Ladle$" }, workspace  = "4 silent" })
+hl.window_rule({ match = { class = "^Ladle$" }, fullscreen = true })
+hl.window_rule({ match = { class = "^Ladle$" }, render_unfocused = true })
+
+-- Mem Manager desktop client (~/dev/cpp/mem-manager): SDL2 native-Wayland window,
+-- app_id "mm-gui" (SDL_HINT_APP_NAME). Identical treatment to Ladle above -- ws 4
+-- **silent** so it spawns without stealing focus, fullscreen so it is not squished
+-- into a tiling column, and render_unfocused so winshot can grab a live frame while
+-- it stays off-screen. Pairs with misc:render_unfocused_fps in custom/general.lua.
+hl.window_rule({ match = { class = "^mm-gui$" }, workspace  = "4 silent" })
+hl.window_rule({ match = { class = "^mm-gui$" }, fullscreen = true })
+hl.window_rule({ match = { class = "^mm-gui$" }, render_unfocused = true })
+
+-- Android
+hl.window_rule({ match = { class = "^Waydroid$" }, workspace  = "4 silent" })
+hl.window_rule({ match = { class = "^Waydroid$" }, fullscreen = true })
+hl.window_rule({ match = { class = "^Waydroid$" }, render_unfocused = true })
+
+hl.window_rule({ match = { class = "^scrcpy$" }, workspace  = "4 silent" })
+hl.window_rule({ match = { class = "^scrcpy$" }, fullscreen = true })
+hl.window_rule({ match = { class = "^scrcpy$" }, render_unfocused = true })

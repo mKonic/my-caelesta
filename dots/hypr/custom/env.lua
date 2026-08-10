@@ -1,0 +1,13 @@
+-- ###### KDE app database (ksycoca) ######
+-- KDE builds its application database from ${XDG_MENU_PREFIX}applications.menu.
+-- Only /etc/xdg/menus/plasma-applications.menu is installed (there is no generic
+-- applications.menu), and Hyprland doesn't set XDG_MENU_PREFIX, so kbuildsycoca6
+-- finds no menu and registers ZERO apps: Dolphin's "Open With" list comes up
+-- empty and no file-type default ever resolves. Typing a bare command into that
+-- empty dialog makes KDE spawn throwaway vlc-2.desktop/vlc-3.desktop stubs that
+-- never stick as defaults.
+--
+-- This lived in ~/.config/uwsm/env, but SDDM's saved session is hyprland.desktop
+-- (plain start-hyprland), not hyprland-uwsm.desktop, so that file is never
+-- sourced. Setting it here covers both session types.
+hl.env("XDG_MENU_PREFIX", "plasma-")
