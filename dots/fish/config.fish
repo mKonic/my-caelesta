@@ -43,7 +43,6 @@ if status is-interactive
     # Custom fish config
     source ~/.config/caelestia/user-config.fish 2> /dev/null
 end
-export PATH="$HOME/.local/bin:$PATH"
 
 # Added by LM Studio CLI (lms)
 set -gx PATH $PATH /home/mkonic/.lmstudio/bin
