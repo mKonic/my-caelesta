@@ -7,6 +7,11 @@ function cld --wraps='claude --dangerously-skip-permissions' --description 'alia
         sudo pacman -S --needed --noconfirm lxqt-openssh-askpass
         or return 1
     end
-    set -x SUDO_ASKPASS /usr/bin/lxqt-openssh-askpass
+    # Under atrium, its own prompt: over every window, never buried.
+    if test "$XDG_CURRENT_DESKTOP" = atrium; and test -x /usr/bin/atrium-askpass
+        set -x SUDO_ASKPASS /usr/bin/atrium-askpass
+    else
+        set -x SUDO_ASKPASS /usr/bin/lxqt-openssh-askpass
+    end
     claude --dangerously-skip-permissions $argv
 end
